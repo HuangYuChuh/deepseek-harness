@@ -518,6 +518,34 @@
   line-height: 18px;
 }
 
+.modelCapability {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 4px;
+  cursor: pointer;
+}
+
+.modelCapability > input {
+  margin: 3px 0 0;
+}
+
+.modelCapabilityLabel,
+.modelCapabilityHint {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.modelCapabilityLabel {
+  color: var(--dsw-alias-label-primary);
+}
+
+.modelCapabilityHint {
+  color: var(--dsw-alias-label-tertiary);
+}
+
 .modelEmpty {
   padding: 12px;
   border: 1px dashed var(--dsw-alias-border-l3);

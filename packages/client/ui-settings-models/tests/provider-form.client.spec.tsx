@@ -31,6 +31,7 @@ const PiAiConfig = Schema.object({
       name: Schema.string(),
       contextWindow: Schema.number(),
       maxTokens: Schema.number(),
+      input: Schema.array(Schema.union(['text', 'image'])),
     })),
     reasoning: Schema.union(['off', 'high']),
   })),
@@ -211,6 +212,44 @@ describe('model list editing', () => {
       expectedRevision: 3,
       ops: [{ op: 'set', path: ['providers', 'openai', 'models'], value: [{ id: 'acme-large', contextWindow: 65_536 }] }],
     })
+  })
+
+  it('declares image input from the model editor', async () => {
+    const { mutate } = await mountSection({
+      providers: { openai: { baseURL: 'https://proxy.example/v1', models: [{ id: 'vision' }] } },
+    })
+    openEditor('openai')
+    expandModel(1)
+
+    const imageInput = screen.getByLabelText(`${en.modelImageInput} 1`)
+    expect(imageInput).toHaveProperty('checked', false)
+    fireEvent.click(imageInput)
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(mutate).toHaveBeenCalled() })
+    expect(firstMutate(mutate).ops[0]?.value).toEqual([
+      { id: 'vision', input: ['text', 'image'] },
+    ])
+  })
+
+  it('removes image input from the model editor', async () => {
+    const { mutate } = await mountSection({
+      providers: {
+        openai: { baseURL: 'https://proxy.example/v1', models: [{ id: 'vision', input: ['text', 'image'] }] },
+      },
+    })
+    openEditor('openai')
+    expandModel(1)
+
+    const imageInput = screen.getByLabelText(`${en.modelImageInput} 1`)
+    expect(imageInput).toHaveProperty('checked', true)
+    fireEvent.click(imageInput)
+    fireEvent.click(screen.getByText(en.apply))
+
+    await waitFor(() => { expect(mutate).toHaveBeenCalled() })
+    expect(firstMutate(mutate).ops[0]?.value).toEqual([
+      { id: 'vision', input: ['text'] },
+    ])
   })
 
   it('names a duplicate model id in the edit flow too', async () => {
